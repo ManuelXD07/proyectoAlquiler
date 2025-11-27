@@ -1,0 +1,171 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Nuevo alquiler{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-4 text-primary d-flex align-items-center">
+        <i class="bi bi-journal-plus me-2"></i>
+        Registrar nuevo alquiler
+    </h2>
+
+    <div class="row g-4">
+
+        <!-- FORMULARIO -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Producto</label>
+                            {{ form.producto }}
+                            <div class="text-danger small">{{ form.producto.errors }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Cantidad</label>
+                            {{ form.cantidad }}
+                            <div class="text-danger small">{{ form.cantidad.errors }}</div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Fecha inicio</label>
+                                {{ form.fechainicio }}
+                                <div class="text-danger small">{{ form.fechainicio.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Fecha fin</label>
+                                {{ form.fechafin }}
+                                <div class="text-danger small">{{ form.fechafin.errors }}</div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-semibold">Dirección del local</label>
+                                {{ form.direccionlocal }}
+                                <div class="text-danger small">{{ form.direccionlocal.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Forma de pago</label>
+                                {{ form.formapago }}
+                                <div class="text-danger small">{{ form.formapago.errors }}</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Monto total (C$)</label>
+                                {{ form.montototal }}
+                                <div class="text-danger small">{{ form.montototal.errors }}</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Observaciones</label>
+                                {{ form.observaciones }}
+                                <div class="text-danger small">{{ form.observaciones.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex gap-3">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-circle me-1"></i> Guardar alquiler
+                            </button>
+
+                            <a href="{% url 'index' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancelar
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- PIZARRA DE PRODUCTOS -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="mb-3 d-flex align-items-center">
+                        <i class="bi bi-boxes me-2 text-primary"></i>
+                        Productos disponibles
+                    </h5>
+
+                    {% if productos %}
+                        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Capacidad</th>
+                                        <th>Disp.</th>
+                                        <th>Precio (C$)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in productos %}
+                                    <tr>
+                                        <td>{{ p.nombre }}</td>
+                                        <td>{{ p.capacidad|default:"N/D" }}</td>
+                                        <td>{{ p.cantidad_dispon }}</td>
+                                        <td>{{ p.precio_uni }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No hay productos disponibles en inventario.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    (function () {
+        const selectProducto = document.querySelector('select[name="producto"]');
+        const inputCantidad = document.querySelector('input[name="cantidad"]');
+        const inputMonto = document.querySelector('input[name="montototal"]');
+
+        if (!selectProducto || !inputCantidad || !inputMonto) return;
+
+        // Mapa de IDProducto -> precio, generado desde contexto de Django
+        const precios = {
+            {% for p in productos %}
+            "{{ p.idproducto }}": {{ p.precio_uni }},
+            {% endfor %}
+        };
+
+        function actualizarMonto() {
+            const prodId = selectProducto.value;
+            const cantidad = parseInt(inputCantidad.value || "0");
+
+            if (!prodId || !precios[prodId] || isNaN(cantidad) || cantidad <= 0) {
+                inputMonto.value = "";
+                return;
+            }
+
+            const precio = precios[prodId];
+            const total = precio * cantidad;
+
+            inputMonto.value = total.toFixed(2);
+        }
+
+        selectProducto.addEventListener("change", actualizarMonto);
+        inputCantidad.addEventListener("input", actualizarMonto);
+    })();
+</script>
+
+{% endblock %}

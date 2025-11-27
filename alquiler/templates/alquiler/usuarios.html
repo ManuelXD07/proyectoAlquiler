@@ -1,0 +1,70 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Usuarios{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-3">Gestión de usuarios</h2>
+    <p class="text-muted">
+        Listado de usuarios registrados en el sistema.
+    </p>
+
+    <div class="row g-4 mt-2">
+
+        <!-- CLIENTES -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-person-badge me-2"></i>Clientes
+                    </h5>
+                    {% if clientes %}
+                        <ul class="list-group list-group-flush mt-2">
+                            {% for c in clientes %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    {{ c.get_full_name|default:c.username }}
+                                    <br>
+                                    <small class="text-muted">Usuario: {{ c.username }}</small>
+                                </span>
+                                <small class="text-muted">ID: {{ c.id }}</small>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted mt-2 mb-0">No hay clientes registrados.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMINS -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-shield-lock me-2"></i>Administradores
+                    </h5>
+                    {% if admins %}
+                        <ul class="list-group list-group-flush mt-2">
+                            {% for a in admins %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    {{ a.get_full_name|default:a.username }}
+                                    <br>
+                                    <small class="text-muted">Usuario: {{ a.username }}</small>
+                                </span>
+                                <span class="badge bg-primary">Admin</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted mt-2 mb-0">No hay administradores registrados.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

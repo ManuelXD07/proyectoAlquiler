@@ -1,0 +1,225 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Registro{% endblock %}
+
+{% block content %}
+<style>
+    .register-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 15px;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 460px;
+        border-radius: 20px;
+        padding: 30px 30px 24px;
+        background: #ffffff;
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .register-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        padding: 1px;
+        background: linear-gradient(135deg, #008bd6, #00395d);
+        -webkit-mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+                mask-composite: exclude;
+        opacity: 0.45;
+        pointer-events: none;
+    }
+
+    .register-logo-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #008bd6, #00395d);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .register-logo-circle i {
+        font-size: 1.5rem;
+    }
+
+    .register-title {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #00395d;
+    }
+
+    .register-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .badge-env {
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background-color: #e3f2fd;
+        color: #00395d;
+        border-radius: 999px;
+        padding: 4px 10px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        height: 46px;
+        border: 1px solid #d3d9e3;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #008bd6;
+        box-shadow: 0 0 0 0.15rem rgba(0, 139, 214, 0.15);
+    }
+
+    .form-label {
+        font-weight: 500;
+        font-size: 0.9rem;
+        color: #243447;
+    }
+
+    .btn-register {
+        background: linear-gradient(135deg, #008bd6, #00395d);
+        border: none;
+        height: 46px;
+        border-radius: 999px;
+        font-size: 0.98rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+    }
+
+    .btn-register:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+    }
+
+    .register-footer-text {
+        font-size: 0.85rem;
+    }
+
+    .register-footer-text a {
+        color: #008bd6;
+        font-weight: 500;
+    }
+
+    .register-footer-text a:hover {
+        text-decoration: underline;
+    }
+
+    .field-errors {
+        color: #dc3545;
+        font-size: 0.8rem;
+        margin-top: 3px;
+    }
+
+    .non-field-errors {
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="register-wrapper">
+    <div class="register-card">
+        <div class="text-center mb-3">
+            <div class="register-logo-circle mb-2">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <span class="badge-env mb-1 d-inline-block">Nuevo usuario</span>
+            <h3 class="register-title mb-1">Crear cuenta</h3>
+            <p class="text-muted register-subtitle">
+                Regístrate para gestionar tus alquileres en ProEvent.
+            </p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 non-field-errors">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="mt-2">
+            {% csrf_token %}
+
+           <!-- USUARIO -->
+<div class="mb-3">
+    <label class="form-label">Usuario</label>
+    {{ form.username }}
+    {% if form.username.errors %}
+        <div class="field-errors">
+            {{ form.username.errors }}
+        </div>
+    {% endif %}
+</div>
+
+<!-- CORREO -->
+<div class="mb-3">
+    <label class="form-label">Correo electrónico</label>
+    {{ form.email }}
+    {% if form.email.errors %}
+        <div class="field-errors">
+            {{ form.email.errors }}
+        </div>
+    {% endif %}
+</div>
+
+<!-- CONTRASEÑA -->
+<div class="mb-3">
+    <label class="form-label">Contraseña</label>
+    {{ form.password1 }}
+    {% if form.password1.errors %}
+        <div class="field-errors">
+            {{ form.password1.errors }}
+        </div>
+    {% endif %}
+</div>
+
+<!-- CONFIRMAR CONTRASEÑA -->
+<div class="mb-3">
+    <label class="form-label">Confirmar contraseña</label>
+    {{ form.password2 }}
+    {% if form.password2.errors %}
+        <div class="field-errors">
+            {{ form.password2.errors }}
+        </div>
+    {% endif %}
+</div>
+
+
+            <!-- ROL -->
+            <div class="mb-3">
+                <label class="form-label">Tipo de usuario</label>
+                <select name="rol" class="form-select" required>
+                    <option value="cliente">Cliente</option>
+                    <option value="admin">Administrador</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-register w-100 mt-1">
+                Registrarme
+            </button>
+        </form>
+
+        <div class="text-center mt-3 register-footer-text">
+            ¿Ya tienes cuenta?
+            <a href="{% url 'login' %}">Inicia sesión aquí</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

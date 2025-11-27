@@ -1,0 +1,47 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Registro de mora{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-3">Registro de mora</h2>
+    <p class="text-muted">
+        Listado de clientes que han tenido mora en sus alquileres.
+    </p>
+
+    {% if alquileres_mora %}
+        <div class="table-responsive mt-3">
+            <table class="table table-sm align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th># Alquiler</th>
+                        <th>Cliente (ID)</th>
+                        <th>Fecha inicio</th>
+                        <th>Fecha fin</th>
+                        <th>Estado</th>
+                        <th>Monto total</th>
+                        <th>Observaciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in alquileres_mora %}
+                    <tr>
+                        <td>{{ a.idalquiler }}</td>
+                        <td>{{ a.idcliente }}</td>
+                        <td>{{ a.fechainicio }}</td>
+                        <td>{{ a.fechafin }}</td>
+                        <td>{{ a.estado }}</td>
+                        <td>C$ {{ a.montototal }}</td>
+                        <td>{{ a.observaciones|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info mt-3">
+            No hay registros de mora actualmente.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

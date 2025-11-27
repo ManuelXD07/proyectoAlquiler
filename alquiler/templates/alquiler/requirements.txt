@@ -1,0 +1,6 @@
+Django==5.2.8
+gunicorn
+psycopg2-binary
+dj-database-url
+pymysql
+reportlab

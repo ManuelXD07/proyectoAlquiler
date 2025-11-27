@@ -1,0 +1,401 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<div class="py-4 position-relative">
+    <h2 class="mb-4">Bienvenido a ProEvent</h2>
+    <p class="text-muted">Selecciona una opción para comenzar:</p>
+        {# =========== RESUMEN DE PRODUCTOS (BARRAS) =========== #}
+    {% if productos_resumen %}
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-graph-up-arrow me-2"></i>
+                        Disponibilidad de productos
+                    </h5>
+
+                    {% for p in productos_resumen %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small">
+                            <span>{{ p.nombre }}</span>
+                            <span>{{ p.disponible }} unidades</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success soft-bar"
+                                 role="progressbar"
+                                 data-target="{{ p.porcentaje }}"
+                                 style="width: 0%;">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <small class="text-muted d-block mt-2">
+                        Mostrando hasta 5 productos activos con existencias.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+
+    {# Si es cliente y NO ha aceptado términos, ponemos un overlay encima del contenido #}
+    {% if not user.is_superuser and not terminos_aceptados %}
+        <div class="position-absolute top-0 start-0 w-100 h-100"
+             style="background: rgba(255,255,255,0.65); z-index: 10;">
+        </div>
+    {% endif %}
+
+    <div class="row g-3 mt-3">
+
+        {% if user.is_superuser %}
+        {# ================== VISTA PARA ADMIN ================== #}
+
+        <!-- CATÁLOGO (admin también lo ve) -->
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-box-seam me-2"></i>Catálogo de productos
+                    </h5>
+                    <p class="card-text text-muted">
+                        Gestiona y consulta los productos disponibles para alquiler.
+                    </p>
+                    <a href="{% url 'catalogo' %}" class="btn btn-primary btn-sm">
+                        Ver catálogo
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALQUILERES (admin puede ver todos) -->
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-journal-text me-2"></i>Alquileres
+                    </h5>
+                    <p class="card-text text-muted">
+                        Revisa los alquileres registrados por los clientes.
+                    </p>
+                    <a href="{% url 'alquiler_lista' %}" class="btn btn-info btn-sm text-white">
+                        Ver alquileres
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGOS (admin ve todos) -->
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-credit-card me-2"></i>Pagos
+                    </h5>
+                    <p class="card-text text-muted">
+                        Revisa los pagos realizados y pendientes de los clientes.
+                    </p>
+                    <a href="{% url 'pagos_lista' %}" class="btn btn-warning btn-sm text-dark">
+                        Ver pagos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGISTRO DE MORA (solo admin) -->
+        <div class="col-md-3 mt-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-exclamation-octagon me-2"></i>Registro de mora
+                    </h5>
+                    <p class="card-text text-muted">
+                        Controla los clientes que han tenido mora en sus alquileres.
+                    </p>
+                    <a href="{% url 'moras_admin' %}" class="btn btn-danger btn-sm text-white">
+                        Ver registro de mora
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORTES (solo admin) -->
+        <div class="col-md-3 mt-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-bar-chart-line me-2"></i>Reportes
+                    </h5>
+                    <p class="card-text text-muted">
+                        Visualiza reportes con tablas dinámicas según rango de fechas y tipo de informe.
+                    </p>
+                    <a href="{% url 'reportes' %}" class="btn btn-outline-primary btn-sm">
+                        Ver reportes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- USUARIOS (solo admin) -->
+        <div class="col-md-3 mt-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-people me-2"></i>Usuarios
+                    </h5>
+                    <p class="card-text text-muted">
+                        Ver y gestionar los usuarios del sistema.
+                    </p>
+                    <a href="{% url 'usuarios' %}" class="btn btn-outline-secondary btn-sm">
+                        Ir a usuarios
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        {# ================== VISTA PARA CLIENTE ================== #}
+
+        {% if mora %}
+        <div class="alert alert-danger d-flex align-items-center mt-3" role="alert" style="z-index:20;">
+            <i class="bi bi-exclamation-octagon-fill me-2"></i>
+            <div>
+                <strong>¡Aviso importante!</strong> Tienes uno o más alquileres vencidos. 
+                Se aplicará un recargo por mora hasta que realices el pago correspondiente.
+
+                <a href="https://wa.me/50576661340?text=Hola,%20necesito%20ayuda%20con%20mi%20mora%20en%20ProEvent."
+                class="btn btn-sm btn-outline-light ms-3">
+                    Contactar administrador
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- CATÁLOGO -->
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-box-seam me-2"></i>Catálogo de productos
+                    </h5>
+                    <p class="card-text text-muted">
+                        Consulta los productos disponibles para alquiler: sillas, mesas y más.
+                    </p>
+                    <a href="{% url 'catalogo' %}" class="btn btn-primary btn-sm">
+                        Ver catálogo
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGISTRAR ALQUILER (solo cliente) -->
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-clipboard-check me-2"></i>Registrar alquiler
+                    </h5>
+                    <p class="card-text text-muted">
+                        Crea un nuevo alquiler, indicando fechas, productos y datos del evento.
+                    </p>
+                    <a href="{% url 'alquiler_nuevo' %}" class="btn btn-success btn-sm">
+                        Nuevo alquiler
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- MIS ALQUILERES -->
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-journal-text me-2"></i>Mis alquileres
+                    </h5>
+                    <p class="card-text text-muted">
+                        Consulta tus alquileres registrados, fechas, productos y estados.
+                    </p>
+                    <a href="{% url 'alquiler_lista' %}" class="btn btn-info btn-sm text-white">
+                        Ver detalles
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGOS -->
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-credit-card me-2"></i>Pagos
+                    </h5>
+                    <p class="card-text text-muted">
+                        Revisa los pagos realizados y pendientes de tus alquileres.
+                    </p>
+                    <a href="{% url 'pagos_lista' %}" class="btn btn-warning btn-sm text-dark">
+                        Ir a pagar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- DEVOLVER PRODUCTO (solo cliente) -->
+        <div class="col-md-3 mt-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-arrow-return-left me-2"></i>Devolver producto
+                    </h5>
+                    <p class="card-text text-muted">
+                        Solicita la devolución de un producto alquilado indicando el motivo.
+                    </p>
+
+                    {% if mora %}
+                        <!-- Cliente en mora: NO puede devolver -->
+                        <button class="btn btn-secondary btn-sm" disabled
+                                data-bs-toggle="tooltip"
+                                data-bs-title="No puedes solicitar devoluciones mientras tengas alquileres en mora.">
+                            Iniciar devolución
+                        </button>
+                        <small class="d-block text-danger mt-2">
+                            Tienes alquileres en mora. Ponte al día con tus pagos para poder solicitar devoluciones.
+                        </small>
+
+                    {% elif tiene_alquileres %}
+                        <!-- Tiene alquileres y NO está en mora: OK -->
+                        <a href="{% url 'devoluciones_solicitar' %}" class="btn btn-danger btn-sm text-white">
+                            Iniciar devolución
+                        </a>
+
+                    {% else %}
+                        <!-- No tiene alquileres: tampoco puede devolver -->
+                        <button class="btn btn-secondary btn-sm" disabled
+                                data-bs-toggle="tooltip"
+                                data-bs-title="Primero debes registrar un alquiler para poder solicitar una devolución.">
+                            Iniciar devolución
+                        </button>
+                        <small class="d-block text-muted mt-2">
+                            Registra un alquiler antes de solicitar una devolución.
+                        </small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+</div>
+
+<!-- BOTÓN FLOTANTE DE WHATSAPP (COMÚN) -->
+<a href="https://wa.me/50576661340?text=Hola%2C%20tengo%20una%20consulta%20sobre%20los%20alquileres."
+   class="whatsapp-float"
+   target="_blank">
+    <i class="bi bi-whatsapp"></i>
+</a>
+
+<style>
+.whatsapp-float {
+    position: fixed;
+    width: 58px;
+    height: 58px;
+    bottom: 22px;
+    right: 22px;
+    background-color: #25d366;
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 32px;
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.whatsapp-float:hover {
+    transform: scale(1.12);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.32);
+    color: white;
+}
+</style>
+
+{% if not user.is_superuser and mora %}
+<style>
+.whatsapp-float {
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+</style>
+<style>
+.soft-bar {
+    transition: width 1s ease-out;
+}
+</style>
+
+{% endif %}
+
+{# ================== MODAL TÉRMINOS (SOLO CLIENTE, NO ADMIN) ================== #}
+{% if not user.is_superuser and not terminos_aceptados %}
+<div class="modal fade show" id="terminosModal" tabindex="-1" style="display:block; background: rgba(0,0,0,0.5);" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Términos y condiciones de uso
+        </h5>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">
+            Antes de realizar alquileres en ProEvent, debes aceptar los siguientes términos:
+        </p>
+        <ul>
+            <li>El cliente es responsable del buen uso y cuidado de los productos alquilados.</li>
+            <li>Cualquier daño o pérdida podrá generar cargos adicionales.</li>
+            <li>Los productos deben devolverse en la fecha acordada.</li>
+            <li>El incumplimiento de las fechas de devolución puede generar recargos.</li>
+        </ul>
+        <p class="text-muted mb-0">
+            Si estás de acuerdo, haz clic en <strong>"Aceptar términos"</strong> para continuar utilizando el sistema.
+        </p>
+      </div>
+      <div class="modal-footer border-0 justify-content-between">
+        <span class="text-muted small">
+            Debes aceptar los términos para poder registrar alquileres y realizar pagos.
+        </span>
+        <form method="POST" action="{% url 'aceptar_terminos' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                Aceptar términos
+            </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const bars = document.querySelectorAll('.soft-bar');
+    bars.forEach(function (bar, index) {
+        const target = bar.getAttribute('data-target');
+        if (!target) return;
+
+        // pequeño delay para que se vea más bonito
+        setTimeout(function () {
+            bar.style.width = target + '%';
+        }, 200 + (index * 150));
+    });
+});
+</script>
+
+{% endblock %}

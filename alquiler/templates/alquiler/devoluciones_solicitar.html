@@ -1,0 +1,65 @@
+{% extends "alquiler/base.html" %}
+{% block title %}Devolver producto{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Solicitar devolución</h2>
+    <p class="text-muted">Selecciona el alquiler y el motivo de devolución.</p>
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- LISTA DE ALQUILERES DEL USUARIO -->
+        <div class="mb-3">
+            <label class="form-label">Seleccionar alquiler</label>
+            <select name="alquiler_id" class="form-select" required>
+                <option value="">-- Seleccione --</option>
+                {% for a in alquileres %}
+                <option value="{{ a.idalquiler }}">
+                    Alquiler #{{ a.idalquiler }} | {{ a.fechainicio }} → {{ a.fechafin }} | C$ {{ a.montototal }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- MOTIVO -->
+        <div class="mb-3">
+            <label class="form-label">Motivo de devolución</label>
+            <select name="motivo" id="motivo-select" class="form-select" required>
+                <option value="">-- Seleccione motivo --</option>
+                <option value="Producto defectuoso">Producto defectuoso</option>
+                <option value="No lo necesito más">Ya no lo necesito</option>
+                <option value="Error en el alquiler">Hubo un error en el alquiler</option>
+                <option value="otro">Otro...</option>
+            </select>
+        </div>
+
+        <!-- MOTIVO EXTRA -->
+        <div class="mb-3" id="motivo-extra" style="display:none;">
+            <label class="form-label">Escriba el motivo</label>
+            <textarea name="motivo_personalizado"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Describa el motivo"></textarea>
+        </div>
+
+        <button class="btn btn-danger">Enviar solicitud</button>
+        <a href="{% url 'index' %}" class="btn btn-secondary ms-2">Cancelar</a>
+    </form>
+</div>
+
+<script>
+document.getElementById("motivo-select").addEventListener("change", function() {
+    const extra = document.getElementById("motivo-extra");
+    if (this.value === "otro") {
+        extra.style.display = "block";
+    } else {
+        extra.style.display = "none";
+    }
+});
+</script>
+{% endblock %}

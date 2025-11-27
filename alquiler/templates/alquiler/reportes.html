@@ -1,0 +1,230 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Reportes{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-3">Reportes del sistema</h2>
+    <p class="text-muted">
+        Selecciona el tipo de reporte, un rango de fechas y exporta la información si lo necesitas.
+    </p>
+
+    <!-- Filtros -->
+    <form method="get" class="row g-3 mb-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Tipo de reporte</label>
+            <select name="tipo" class="form-select form-select-sm">
+                <option value="alquileres" {% if tipo == "alquileres" %}selected{% endif %}>Alquileres</option>
+                <option value="pagos" {% if tipo == "pagos" %}selected{% endif %}>Pagos</option>
+                <option value="productos" {% if tipo == "productos" %}selected{% endif %}>Productos</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Fecha desde</label>
+            <input type="date" name="fecha_desde" class="form-control form-control-sm"
+                   value="{{ fecha_desde }}">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Fecha hasta</label>
+            <input type="date" name="fecha_hasta" class="form-control form-control-sm"
+                   value="{{ fecha_hasta }}">
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm mt-auto">
+                <i class="bi bi-funnel me-1"></i>Aplicar filtros
+            </button>
+
+            {# Exportar a Excel y PDF manteniendo filtros #}
+            
+
+            <a href="{% url 'exportar_reporte_pdf' %}?tipo={{ tipo }}&fecha_desde={{ fecha_desde }}&fecha_hasta={{ fecha_hasta }}"
+               class="btn btn-outline-danger btn-sm mt-auto">
+                <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+            </a>
+        </div>
+    </form>
+
+    {# ===================== ALQUILERES ===================== #}
+    {% if tipo == "alquileres" %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <h5 class="mt-2 mb-2">Reporte de alquileres</h5>
+                {% if alquileres %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>ID Cliente</th>
+                                    <th>Fecha inicio</th>
+                                    <th>Fecha fin</th>
+                                    <th>Monto total (C$)</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for a in alquileres %}
+                                <tr>
+                                    <td>#{{ a.idalquiler }}</td>
+                                    <td>{{ a.idcliente }}</td>
+                                    <td>{{ a.fechainicio }}</td>
+                                    <td>{{ a.fechafin }}</td>
+                                    <td>{{ a.montototal }}</td>
+                                    <td>{{ a.estado }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">No hay datos de alquileres con esos filtros.</div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title">Resumen</h6>
+                        <p class="mb-1">
+                            <strong>Total alquileres:</strong> {{ total_alquileres|default:"0" }}
+                        </p>
+                        <p class="mb-3">
+                            <strong>Monto total:</strong> C$ {{ total_monto|default:"0.00" }}
+                        </p>
+                        <h6 class="card-subtitle mb-2">Top clientes por monto</h6>
+                        {% if resumen_por_cliente %}
+                            <ul class="list-group list-group-flush small">
+                                {% for r in resumen_por_cliente|slice:":5" %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Cliente ID {{ r.idcliente }}
+                                        <span>C$ {{ r.total_monto }} ({{ r.cantidad }} alquileres)</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted small mb-0">Sin datos de clientes.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {# ===================== PAGOS ===================== #}
+    {% elif tipo == "pagos" %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <h5 class="mt-2 mb-2">Reporte de pagos</h5>
+                {% if pagos %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID Pago</th>
+                                    <th>ID Alquiler</th>
+                                    <th>ID Cliente</th>
+                                    <th>Monto (C$)</th>
+                                    <th>Fecha pago</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for p in pagos %}
+                                <tr>
+                                    <td>{{ p.id }}</td>
+                                    <td>{{ p.alquiler.idalquiler }}</td>
+                                    <td>{{ p.alquiler.idcliente }}</td>
+                                    <td>{{ p.monto }}</td>
+                                    <td>{{ p.fecha_pago }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">No hay pagos con esos filtros.</div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title">Resumen</h6>
+                        <p class="mb-1">
+                            <strong>Total pagos:</strong> {{ total_pagos|default:"0" }}
+                        </p>
+                        <p class="mb-3">
+                            <strong>Total pagado:</strong> C$ {{ total_pagado|default:"0.00" }}
+                        </p>
+                        <h6 class="card-subtitle mb-2">Top clientes por pagos</h6>
+                        {% if resumen_por_cliente %}
+                            <ul class="list-group list-group-flush small">
+                                {% for r in resumen_por_cliente|slice:":5" %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Cliente ID {{ r.alquiler__idcliente }}
+                                        <span>C$ {{ r.total_pagado }} ({{ r.cantidad_pagos }} pagos)</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted small mb-0">Sin datos de clientes.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {# ===================== PRODUCTOS ===================== #}
+    {% else %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <h5 class="mt-2 mb-2">Reporte de productos</h5>
+                {% if productos %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Material</th>
+                                    <th>Capacidad</th>
+                                    <th>Stock disponible</th>
+                                    <th>Precio unitario (C$)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for p in productos %}
+                                <tr>
+                                    <td>{{ p.nombre }}</td>
+                                    <td>{{ p.material|default:"N/D" }}</td>
+                                    <td>{{ p.capacidad|default:"N/D" }}</td>
+                                    <td>{{ p.cantidad_dispon }}</td>
+                                    <td>{{ p.precio_uni }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">No hay productos registrados.</div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title">Resumen inventario</h6>
+                        <p class="mb-1">
+                            <strong>Total productos:</strong> {{ total_productos|default:"0" }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Valor estimado inventario:</strong><br>
+                            C$ {{ valor_inventario|default:"0.00" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

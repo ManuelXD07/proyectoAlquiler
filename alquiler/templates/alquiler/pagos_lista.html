@@ -1,0 +1,117 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Pagos{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-3">Pagos</h2>
+    <p class="text-muted">
+        Revisa tus alquileres pendientes de pago y los pagos realizados.
+    </p>
+
+    <!-- DEBUG (puedes quitarlo luego) -->
+    <p class="small text-muted">
+        Usuario actual: {{ request.user.username }} (ID: {{ request.user.id }})<br>
+        Alquileres pendientes encontrados: {{ alquileres_pendientes|length }}
+    </p>
+
+    <div class="row g-4 mt-2">
+        <!-- ALQUILERES PENDIENTES -->
+        <div class="col-md-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-hourglass-split me-2"></i>Alquileres pendientes de pago
+                    </h5>
+
+                    {% if alquileres_pendientes %}
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Fecha inicio</th>
+                                        <th>Fecha fin</th>
+                                        <th>Monto total (C$)</th>
+                                        <th>Estado</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for a in alquileres_pendientes %}
+                                    <tr>
+                                        <td>#{{ a.idalquiler }}</td>
+                                        <td>{{ a.fechainicio }}</td>
+                                        <td>{{ a.fechafin }}</td>
+                                        <td>{{ a.montototal }}</td>
+                                        <td>
+                                            <span class="badge bg-warning text-dark">
+                                                {{ a.estado }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'pago_nuevo' a.idalquiler %}"
+                                               class="btn btn-sm btn-success">
+                                                Ir a pagar
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No tienes alquileres pendientes de pago.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGOS REALIZADOS -->
+        <div class="col-md-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="bi bi-receipt me-2"></i>Pagos realizados
+                    </h5>
+
+                    <p class="small text-muted">
+                        Total de pagos: {{ pagos|length }}
+                    </p>
+
+                    {% if pagos %}
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Alquiler</th>
+                                        <th>Monto (C$)</th>
+                                        <th>Fecha pago</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in pagos %}
+                                    <tr>
+                                        <td>{{ p.id }}</td>
+                                        <td>#{{ p.alquiler.idalquiler }}</td>
+                                        <td>{{ p.monto }}</td>
+                                        <td>{{ p.fecha_pago }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-secondary mb-0">
+                            No hay pagos registrados todavía.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

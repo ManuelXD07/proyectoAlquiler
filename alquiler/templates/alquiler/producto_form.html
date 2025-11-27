@@ -1,0 +1,64 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}
+  {% if modo == "editar" %}Editar producto{% else %}Nuevo producto{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-3">
+        {% if modo == "editar" %}
+            Editar producto
+        {% else %}
+            Nuevo producto
+        {% endif %}
+    </h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            {{ form.nombre }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Material</label>
+            {{ form.material }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Capacidad</label>
+            {{ form.capacidad }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Dimensiones</label>
+            {{ form.dimensiones }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Cantidad disponible</label>
+            {{ form.cantidad_dispon }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Precio C$</label>
+            {{ form.precio_uni }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            {{ form.descripcion }}
+        </div>
+
+        <div class="form-check mb-3">
+            {{ form.activo }}
+            <label class="form-check-label">Activo</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{% url 'catalogo' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

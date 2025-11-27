@@ -1,0 +1,16 @@
+{% extends "alquiler/base.html" %}
+
+{% block title %}Eliminar producto{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <h2 class="mb-3 text-danger">Eliminar producto</h2>
+    <p>¿Seguro que deseas eliminar el producto <strong>{{ producto.nombre }}</strong>?</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+        <a href="{% url 'catalogo' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
